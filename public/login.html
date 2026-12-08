@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login — Academic System</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="/" class="brand" style="text-decoration: none">
+          <span class="brand-mark">SI</span>
+          <span>Sistem Akademik</span>
+        </a>
+        <nav class="nav-links">
+          <a href="/">Beranda</a>
+          <a href="/login" class="active">Login</a>
+          <a href="/register">Register</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <h1>Masuk ke Dashboard</h1>
+        <p class="auth-subtitle">
+          Gunakan akun terdaftar untuk mengelola Data Dosen, Mahasiswa, dan Profil.
+        </p>
+
+        <div class="demo-box">
+          Akun bawaan: <code>admin@example.com</code> / <code>password</code>
+        </div>
+
+        <div id="auth-error" class="alert alert-error hidden"></div>
+
+        <form id="login-form">
+          <div class="form-group">
+            <label class="form-label" for="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              class="input"
+              placeholder="admin@example.com"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              class="input"
+              placeholder="Masukkan password"
+              required
+            />
+          </div>
+          <button
+            type="submit"
+            id="submit-btn"
+            class="btn btn-primary btn-block"
+          >
+            Login
+          </button>
+        </form>
+
+        <p style="margin: 16px 0 0; font-size: 13px; color: var(--text-muted)">
+          Belum punya akun? <a href="/register">Daftar sekarang</a>
+        </p>
+      </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script>
+      if (AcademicAPI.getToken()) {
+        window.location.href = '/dashboard/dosen';
+      }
+
+      document
+        .getElementById('login-form')
+        .addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const errBox = document.getElementById('auth-error');
+          const btn = document.getElementById('submit-btn');
+          errBox.classList.add('hidden');
+          btn.disabled = true;
+          btn.textContent = 'Memproses...';
+
+          try {
+            const data = await AcademicAPI.request('/api/login', {
+              method: 'POST',
+              auth: false,
+              redirectOn401: false,
+              body: {
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value,
+              },
+            });
+            AcademicAPI.setSession(data.access_token, data.user);
+            window.location.href = '/dashboard/dosen';
+          } catch (err) {
+            errBox.textContent = err.message;
+            errBox.classList.remove('hidden');
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'Login';
+          }
+        });
+    </script>
+  </body>
+</html>

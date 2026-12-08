@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profil — Sistem Akademik</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <div id="sidebar-mount"></div>
+
+      <div class="main-area">
+        <div id="topbar-mount"></div>
+
+        <main class="main-content">
+          <div id="page-alert" class="alert hidden"></div>
+
+          <div class="profile-grid">
+            <section class="panel">
+              <h2 style="margin: 0 0 14px; font-size: 16px">Informasi Akun</h2>
+              <form id="profile-form">
+                <div class="form-group">
+                  <label class="form-label" for="prof-name">Nama Lengkap</label>
+                  <input id="prof-name" type="text" class="input" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof-email">Email</label>
+                  <input id="prof-email" type="email" class="input" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof-role">Role</label>
+                  <input id="prof-role" type="text" class="input" disabled />
+                </div>
+                <button
+                  type="submit"
+                  class="btn btn-primary"
+                  id="save-profile-btn"
+                >
+                  Simpan Perubahan Profil
+                </button>
+              </form>
+            </section>
+
+            <section class="panel">
+              <h2 style="margin: 0 0 14px; font-size: 16px">Ubah Password</h2>
+              <form id="password-form">
+                <div class="form-group">
+                  <label class="form-label" for="curr-pass">
+                    Password Saat Ini
+                  </label>
+                  <input
+                    id="curr-pass"
+                    type="password"
+                    class="input"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="new-pass">Password Baru</label>
+                  <input
+                    id="new-pass"
+                    type="password"
+                    class="input"
+                    minlength="6"
+                    required
+                  />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="conf-pass">
+                    Konfirmasi Password Baru
+                  </label>
+                  <input
+                    id="conf-pass"
+                    type="password"
+                    class="input"
+                    minlength="6"
+                    required
+                  />
+                </div>
+                <button
+                  type="submit"
+                  class="btn btn-primary"
+                  id="save-password-btn"
+                >
+                  Perbarui Password
+                </button>
+              </form>
+            </section>
+          </div>
+
+          <section class="panel" style="margin-top: 18px">
+            <h2 style="margin: 0 0 8px; font-size: 16px">Sesi JWT Aktif</h2>
+            <p style="margin: 0 0 12px; color: var(--text-muted)">
+              Anda dapat memperbarui token Bearer aktif menggunakan endpoint
+              <code>GET /api/refresh-token</code> atau keluar untuk
+              menonaktifkan token saat ini.
+            </p>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                id="refresh-token-btn"
+              >
+                Refresh JWT Token
+              </button>
+              <button
+                type="button"
+                class="btn btn-danger"
+                style="padding: 8px 14px; font-size: 13.5px"
+                id="panel-logout-btn"
+              >
+                Logout
+              </button>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/dashboard-layout.js"></script>
+    <script>
+      (async function () {
+        if (!DashboardShell.init('profil', 'Profil Pengguna')) return;
+
+        async function loadProfile() {
+          try {
+            const res = await AcademicAPI.request('/api/profile');
+            const user = res.data;
+            document.getElementById('prof-name').value = user.name || '';
+            document.getElementById('prof-email').value = user.email || '';
+            document.getElementById('prof-role').value = user.role || 'admin';
+            AcademicAPI.setSession(null, user);
+            document.getElementById('topbar-user-name').textContent = user.name;
+          } catch (err) {
+            DashboardShell.showAlert('page-alert', err.message, 'error');
+          }
+        }
+
+        document
+          .getElementById('profile-form')
+          .addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('save-profile-btn');
+            btn.disabled = true;
+            try {
+              const res = await AcademicAPI.request('/api/profile', {
+                method: 'PUT',
+                body: {
+                  name: document.getElementById('prof-name').value.trim(),
+                  email: document.getElementById('prof-email').value.trim(),
+                },
+              });
+              AcademicAPI.setSession(null, res.data);
+              document.getElementById('topbar-user-name').textContent =
+                res.data.name;
+              DashboardShell.showAlert(
+                'page-alert',
+                res.message || 'Profil berhasil diperbarui',
+                'success',
+              );
+            } catch (err) {
+              DashboardShell.showAlert('page-alert', err.message, 'error');
+            } finally {
+              btn.disabled = false;
+            }
+          });
+
+        document
+          .getElementById('password-form')
+          .addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('save-password-btn');
+            btn.disabled = true;
+            try {
+              const res = await AcademicAPI.request('/api/profile', {
+                method: 'PUT',
+                body: {
+                  current_password: document.getElementById('curr-pass').value,
+                  password: document.getElementById('new-pass').value,
+                  password_confirmation:
+                    document.getElementById('conf-pass').value,
+                },
+              });
+              document.getElementById('password-form').reset();
+              DashboardShell.showAlert(
+                'page-alert',
+                res.message || 'Password berhasil diperbarui',
+                'success',
+              );
+            } catch (err) {
+              DashboardShell.showAlert('page-alert', err.message, 'error');
+            } finally {
+              btn.disabled = false;
+            }
+          });
+
+        document
+          .getElementById('refresh-token-btn')
+          .addEventListener('click', async () => {
+            try {
+              const res = await AcademicAPI.request('/api/refresh-token');
+              AcademicAPI.setSession(res.access_token, res.user);
+              DashboardShell.showAlert(
+                'page-alert',
+                res.message || 'JWT token berhasil diperbarui',
+                'success',
+              );
+            } catch (err) {
+              DashboardShell.showAlert('page-alert', err.message, 'error');
+            }
+          });
+
+        document
+          .getElementById('panel-logout-btn')
+          .addEventListener('click', () => AcademicAPI.logout());
+
+        await loadProfile();
+      })();
+    </script>
+  </body>
+</html>

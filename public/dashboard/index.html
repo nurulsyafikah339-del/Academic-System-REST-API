@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard — Sistem Akademik</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <div id="sidebar-mount"></div>
+
+      <div class="main-area">
+        <div id="topbar-mount"></div>
+
+        <main class="main-content">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Total Mahasiswa</div>
+              <div class="stat-value" id="count-mhs">-</div>
+              <div class="stat-note">
+                <a href="/dashboard/mahasiswa">Kelola Data Mahasiswa &rarr;</a>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Total Dosen</div>
+              <div class="stat-value" id="count-dsn">-</div>
+              <div class="stat-note">
+                <a href="/dashboard/dosen">Kelola Data Dosen &rarr;</a>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Akun Aktif</div>
+              <div class="stat-value" style="font-size: 17px; padding-top: 4px" id="active-email">
+                -
+              </div>
+              <div class="stat-note">
+                <a href="/dashboard/profil">Pengaturan Profil &rarr;</a>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Status Sistem</div>
+              <div class="stat-value" style="font-size: 17px; padding-top: 4px" id="api-fw">
+                Aktif
+              </div>
+              <div class="stat-note">
+                <a href="/">Kembali ke Beranda &rarr;</a>
+              </div>
+            </div>
+          </div>
+
+          <section class="panel">
+            <h2 style="margin: 0 0 10px; font-size: 16px">Ringkasan Modul Sistem</h2>
+            <p style="margin: 0 0 14px; color: var(--text-muted)">
+              Seluruh fitur di bawah terhubung langsung ke REST API NestJS
+              menggunakan autentikasi JWT Bearer.
+            </p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Modul</th>
+                    <th>Endpoint API</th>
+                    <th>Fitur</th>
+                    <th>Akses</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Data Dosen</strong></td>
+                    <td class="mono-cell">/api/dosen</td>
+                    <td>Tambah, Edit, Cari (?q=), Filter Prodi, Paginasi, Soft Delete</td>
+                    <td><a href="/dashboard/dosen" class="btn btn-primary btn-sm">Buka</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Data Mahasiswa</strong></td>
+                    <td class="mono-cell">/api/mahasiswa</td>
+                    <td>Tambah, Edit, Cari (?q=), Filter Prodi, Paginasi, Soft Delete</td>
+                    <td><a href="/dashboard/mahasiswa" class="btn btn-primary btn-sm">Buka</a></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Profil Pengguna</strong></td>
+                    <td class="mono-cell">/api/profile</td>
+                    <td>Ubah Nama, Email, Password, serta Refresh Token JWT</td>
+                    <td><a href="/dashboard/profil" class="btn btn-primary btn-sm">Buka</a></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/dashboard-layout.js"></script>
+    <script>
+      (async function () {
+        const user = DashboardShell.init('dashboard', 'Dashboard');
+        if (!user) return;
+        document.getElementById('active-email').textContent = user.email;
+
+        try {
+          const [info, profileRes] = await Promise.all([
+            AcademicAPI.request('/api/info', { auth: false }),
+            AcademicAPI.request('/api/profile'),
+          ]);
+
+          document.getElementById('count-mhs').textContent =
+            info.stats.total_mahasiswa;
+          document.getElementById('count-dsn').textContent =
+            info.stats.total_dosen;
+          document.getElementById('api-fw').textContent = info.framework;
+
+          if (profileRes.data) {
+            document.getElementById('active-email').textContent =
+              profileRes.data.email;
+            document.getElementById('topbar-user-name').textContent =
+              profileRes.data.name;
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Data Mahasiswa — Sistem Akademik</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <div id="sidebar-mount"></div>
+
+      <div class="main-area">
+        <div id="topbar-mount"></div>
+
+        <main class="main-content">
+          <div id="page-alert" class="alert hidden"></div>
+
+          <section class="panel">
+            <div class="toolbar-grid">
+              <input
+                type="text"
+                id="search-input"
+                class="input"
+                placeholder="Cari NIM, Nama, atau Email Mahasiswa..."
+              />
+              <select id="prodi-filter" class="select">
+                <option value="">Semua Program Studi</option>
+                <option value="Teknik Informatika">Teknik Informatika</option>
+                <option value="Teknologi Rekayasa Komputer Jaringan">
+                  Teknologi Rekayasa Komputer Jaringan
+                </option>
+                <option value="Teknologi Rekayasa Multimedia">
+                  Teknologi Rekayasa Multimedia
+                </option>
+              </select>
+            </div>
+
+            <div class="toolbar-actions">
+              <button type="button" class="btn btn-primary" id="add-btn">
+                Tambah Mahasiswa
+              </button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width: 54px">No</th>
+                    <th>NIM</th>
+                    <th>Nama</th>
+                    <th>Prodi</th>
+                    <th>Angkatan</th>
+                    <th>Email</th>
+                    <th style="width: 105px">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="table-body"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination-bar">
+              <div id="pagination-info">Menampilkan 0 dari 0 data</div>
+              <div class="pagination-controls">
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  id="prev-page-btn"
+                >
+                  Sebelumnya
+                </button>
+                <span id="page-indicator">Halaman 1 / 1</span>
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  id="next-page-btn"
+                >
+                  Berikutnya
+                </button>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div id="form-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="modal-title">Tambah Mahasiswa</h3>
+          <button
+            type="button"
+            class="modal-close"
+            data-close-modal="form"
+            aria-label="Tutup"
+          >
+            &times;
+          </button>
+        </div>
+        <form id="crud-form">
+          <div class="modal-body">
+            <div id="modal-error" class="alert alert-error hidden"></div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="mhs-nim">NIM *</label>
+                <input
+                  id="mhs-nim"
+                  type="text"
+                  class="input"
+                  placeholder="Contoh: 2023573010001"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="mhs-angkatan">Angkatan *</label>
+                <input
+                  id="mhs-angkatan"
+                  type="number"
+                  class="input"
+                  min="1990"
+                  max="2100"
+                  value="2024"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="mhs-nama">Nama Lengkap *</label>
+              <input
+                id="mhs-nama"
+                type="text"
+                class="input"
+                placeholder="Nama lengkap mahasiswa"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="mhs-prodi">Program Studi *</label>
+              <input
+                id="mhs-prodi"
+                list="prodi-options"
+                type="text"
+                class="input"
+                placeholder="Pilih atau ketik prodi"
+                required
+              />
+              <datalist id="prodi-options">
+                <option value="Teknik Informatika"></option>
+                <option value="Teknologi Rekayasa Komputer Jaringan"></option>
+                <option value="Teknologi Rekayasa Multimedia"></option>
+              </datalist>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="mhs-email">Email</label>
+                <input
+                  id="mhs-email"
+                  type="email"
+                  class="input"
+                  placeholder="mahasiswa@mhs.ac.id"
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="mhs-hp">No. HP</label>
+                <input
+                  id="mhs-hp"
+                  type="text"
+                  class="input"
+                  placeholder="08xxxxxxxxxx"
+                />
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0">
+              <label class="form-label" for="mhs-alamat">Alamat</label>
+              <textarea
+                id="mhs-alamat"
+                class="textarea"
+                rows="2"
+                placeholder="Alamat tempat tinggal"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-close-modal="form"
+            >
+              Batal
+            </button>
+            <button type="submit" class="btn btn-primary" id="save-btn">
+              Simpan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="delete-modal" class="modal-backdrop hidden">
+      <div class="modal-card" style="max-width: 420px">
+        <div class="modal-header">
+          <h3>Konfirmasi Hapus</h3>
+          <button
+            type="button"
+            class="modal-close"
+            data-close-modal="delete"
+            aria-label="Tutup"
+          >
+            &times;
+          </button>
+        </div>
+        <div class="modal-body">
+          <p id="delete-message" style="margin: 0"></p>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-close-modal="delete"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            class="btn btn-danger"
+            style="padding: 8px 14px; font-size: 13.5px"
+            id="confirm-delete-btn"
+          >
+            Ya, Hapus
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/dashboard-layout.js"></script>
+    <script src="/js/crud-page.js"></script>
+    <script>
+      (function () {
+        if (!DashboardShell.init('mahasiswa', 'Data Mahasiswa')) return;
+
+        CrudPage.init({
+          endpoint: '/api/mahasiswa',
+          entityLabel: 'mahasiswa',
+          addTitle: 'Tambah Mahasiswa',
+          editTitle: 'Edit Data Mahasiswa',
+          colCount: 7,
+          renderRow(item, rowNum) {
+            const esc = AcademicAPI.escapeHtml;
+            return `
+              <tr>
+                <td>${rowNum}</td>
+                <td class="mono-cell">${esc(item.nim)}</td>
+                <td>${esc(item.nama)}</td>
+                <td>${esc(item.prodi)}</td>
+                <td>${esc(item.angkatan)}</td>
+                <td>${esc(item.email)}</td>
+                <td>
+                  <div class="action-stack">
+                    <button type="button" class="btn btn-edit" data-action="edit" data-id="${item.id}">Edit</button>
+                    <button type="button" class="btn btn-danger" data-action="delete" data-id="${item.id}">Hapus</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          },
+          fillForm(item) {
+            document.getElementById('mhs-nim').value = item.nim || '';
+            document.getElementById('mhs-angkatan').value =
+              item.angkatan || 2024;
+            document.getElementById('mhs-nama').value = item.nama || '';
+            document.getElementById('mhs-prodi').value = item.prodi || '';
+            document.getElementById('mhs-email').value = item.email || '';
+            document.getElementById('mhs-hp').value = item.no_hp || '';
+            document.getElementById('mhs-alamat').value = item.alamat || '';
+          },
+          readForm() {
+            const payload = {
+              nim: document.getElementById('mhs-nim').value.trim(),
+              nama: document.getElementById('mhs-nama').value.trim(),
+              prodi: document.getElementById('mhs-prodi').value.trim(),
+              angkatan: Number(document.getElementById('mhs-angkatan').value),
+              no_hp: document.getElementById('mhs-hp').value.trim(),
+              alamat: document.getElementById('mhs-alamat').value.trim(),
+            };
+            const email = document.getElementById('mhs-email').value.trim();
+            if (email) payload.email = email;
+            return payload;
+          },
+        });
+      })();
+    </script>
+  </body>
+</html>

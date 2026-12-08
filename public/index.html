@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistem Informasi Akademik</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="/" class="brand" style="text-decoration: none">
+          <span class="brand-mark">SI</span>
+          <span>Sistem Akademik</span>
+        </a>
+        <nav class="nav-links">
+          <a href="/" class="active">Beranda</a>
+          <a href="/login" id="nav-login">Login</a>
+          <a href="/register" id="nav-register">Register</a>
+          <a href="/dashboard/dosen" id="nav-dashboard" class="hidden">Dashboard</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container" style="max-width: 960px; padding-top: 48px">
+      <section class="hero-panel" style="padding: 36px 32px; margin-bottom: 24px">
+        <div
+          style="
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+            letter-spacing: 0.02em;
+          "
+        >
+          PORTAL ADMINISTRASI AKADEMIK
+        </div>
+        <h1 style="font-size: 28px; margin-bottom: 10px">
+          Sistem Informasi Akademik
+        </h1>
+        <p style="font-size: 15px; margin-bottom: 24px; max-width: 640px">
+          Aplikasi terpadu untuk mengelola data dosen, data mahasiswa, dan
+          profil pengguna secara rapi, cepat, dan aman.
+        </p>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 10px">
+          <a href="/login" id="hero-primary-btn" class="btn btn-primary">
+            Login ke Dashboard
+          </a>
+          <a href="/register" id="hero-secondary-btn" class="btn btn-secondary">
+            Daftar Akun Baru
+          </a>
+        </div>
+      </section>
+
+      <section
+        style="
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+          gap: 16px;
+        "
+      >
+        <div class="panel" style="padding: 20px">
+          <div
+            style="
+              font-size: 12px;
+              font-weight: 600;
+              color: var(--text-muted);
+              margin-bottom: 6px;
+            "
+          >
+            MODUL 01 &bull; <span id="stat-dsn">-</span> DATA
+          </div>
+          <h2 style="margin: 0 0 8px; font-size: 16px">Data Dosen</h2>
+          <p style="margin: 0; color: var(--text-muted); font-size: 13.5px">
+            Tambah, ubah, cari, filter program studi, dan kelola data NIDN serta
+            NIP dosen.
+          </p>
+        </div>
+
+        <div class="panel" style="padding: 20px">
+          <div
+            style="
+              font-size: 12px;
+              font-weight: 600;
+              color: var(--text-muted);
+              margin-bottom: 6px;
+            "
+          >
+            MODUL 02 &bull; <span id="stat-mhs">-</span> DATA
+          </div>
+          <h2 style="margin: 0 0 8px; font-size: 16px">Data Mahasiswa</h2>
+          <p style="margin: 0; color: var(--text-muted); font-size: 13.5px">
+            Kelola NIM, nama lengkap, angkatan, program studi, dan informasi
+            kontak mahasiswa.
+          </p>
+        </div>
+
+        <div class="panel" style="padding: 20px">
+          <div
+            style="
+              font-size: 12px;
+              font-weight: 600;
+              color: var(--text-muted);
+              margin-bottom: 6px;
+            "
+          >
+            MODUL 03 &bull; AKUN
+          </div>
+          <h2 style="margin: 0 0 8px; font-size: 16px">Profil Pengguna</h2>
+          <p style="margin: 0; color: var(--text-muted); font-size: 13.5px">
+            Perbarui identitas akun, ganti kata sandi, dan kelola sesi masuk
+            Anda.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script src="/js/api.js"></script>
+    <script>
+      (async function () {
+        if (AcademicAPI.getToken()) {
+          document.getElementById('nav-login').classList.add('hidden');
+          document.getElementById('nav-register').classList.add('hidden');
+          document.getElementById('nav-dashboard').classList.remove('hidden');
+
+          const primaryBtn = document.getElementById('hero-primary-btn');
+          primaryBtn.href = '/dashboard/dosen';
+          primaryBtn.textContent = 'Buka Dashboard';
+
+          document.getElementById('hero-secondary-btn').classList.add('hidden');
+        }
+
+        try {
+          const info = await AcademicAPI.request('/api/info', { auth: false });
+          document.getElementById('stat-mhs').textContent =
+            info.stats.total_mahasiswa;
+          document.getElementById('stat-dsn').textContent =
+            info.stats.total_dosen;
+        } catch (err) {
+          console.error(err);
+        }
+      })();
+    </script>
+  </body>
+</html>
